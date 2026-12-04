@@ -136,7 +136,7 @@ export default function LinksPage() {
 
         <ShareButton />
 
-        <p className="xl-foot">Fonte Estância São Luiz · Juiz de Fora, MG</p>
+        <p className="xl-foot">Fonte Estância São Luiz II · Juiz de Fora, MG</p>
       </div>
     </main>
   );

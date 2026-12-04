@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CONTACT, DISTRIBUIDOR_MSG, whatsappUrl } from "../_lib/site-config";
-import { DropIcon, PhoneIcon, SmartphoneIcon, WhatsAppIcon } from "./icons";
+import { DropIcon, SmartphoneIcon, WhatsAppIcon } from "./icons";
 
 /** Botão flutuante (canto inferior direito) que abre os atalhos de pedido e contato. */
 export function FloatingActions() {
@@ -29,22 +29,14 @@ export function FloatingActions() {
   return (
     <div ref={ref} className={`xs-fab${open ? " is-open" : ""}`}>
       <div className="xs-fab-menu" id="xs-fab-menu" aria-hidden={!open}>
-        <Link href={CONTACT.appRegister} prefetch={false} onClick={close} tabIndex={open ? 0 : -1} style={{ "--i": 2 } as React.CSSProperties}>
+        <Link href={CONTACT.appUrl} prefetch={false} onClick={close} tabIndex={open ? 0 : -1} style={{ "--i": 1 } as React.CSSProperties}>
           <span>
-            Pedir pelo app<small>Receba em casa</small>
+            Baixe o app<small>Receba em casa ou na empresa</small>
           </span>
           <span className="xs-fi" style={{ background: "var(--navy)" }}>
             <SmartphoneIcon />
           </span>
         </Link>
-        <a href={`tel:${CONTACT.phoneFonte}`} onClick={close} tabIndex={open ? 0 : -1} style={{ "--i": 1 } as React.CSSProperties}>
-          <span>
-            Ligar para a fonte<small>{CONTACT.phoneFonteLabel}</small>
-          </span>
-          <span className="xs-fi" style={{ background: "#3a63b8" }}>
-            <PhoneIcon />
-          </span>
-        </a>
         <a
           href={whatsappUrl(DISTRIBUIDOR_MSG)}
           target="_blank"
@@ -62,14 +54,14 @@ export function FloatingActions() {
         </a>
       </div>
       <span className="xs-fab-label" aria-hidden>
-        Peça sua Xuá
+        Peça pelo app
       </span>
       <button
         type="button"
         className="xs-fab-toggle"
         aria-expanded={open}
         aria-controls="xs-fab-menu"
-        aria-label={open ? "Fechar atalhos" : "Abrir atalhos de pedido e contato"}
+        aria-label={open ? "Fechar atalhos" : "Abrir atalhos do app e do comercial"}
         onClick={(e) => {
           e.stopPropagation();
           setOpen((o) => !o);
