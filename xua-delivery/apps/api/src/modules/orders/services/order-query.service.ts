@@ -1,5 +1,6 @@
 import { OrderStatus } from "@xua/shared/enums";
 import { DEFAULT_ACCEPTANCE_SLA_SECONDS } from "@xua/shared/constants/kpi";
+import { addDaysToIsoDay, operationDayIso } from "@xua/shared/utils/operation-day";
 import {
   DISTRIBUTOR_QUEUE_ACTIVE_STATUS_VALUES,
 
@@ -20,7 +21,12 @@ import redis from "../../../infra/redis/client.js";
 const DISTRIBUTOR_QUEUE_STAGE_STATUSES: Record<DistributorQueueStageInput, OrderStatus[]> = {
   all: [...DISTRIBUTOR_QUEUE_ACTIVE_STATUS_VALUES] as OrderStatus[],
   incoming: [OrderStatus.SENT_TO_DISTRIBUTOR],
-  preparation: [OrderStatus.ACCEPTED_BY_DISTRIBUTOR, OrderStatus.READY_FOR_DISPATCH],
+  preparation: [
+    OrderStatus.ACCEPTED_BY_DISTRIBUTOR,
+    OrderStatus.READY_FOR_DISPATCH,
+    // Reentrega agendada volta para a distribuidora despachar: sem isto o pedido sumia da fila.
+    OrderStatus.REDELIVERY_SCHEDULED,
+  ],
   route: [OrderStatus.OUT_FOR_DELIVERY],
   history: [...DISTRIBUTOR_QUEUE_TERMINAL_STATUS_VALUES] as OrderStatus[],
 };
@@ -49,21 +55,21 @@ function resolveHistoryDateWindow(
     return dates;
   }
 
-  const today = new Date();
-  const from = new Date(today);
-  from.setUTCDate(from.getUTCDate() - HISTORY_DEFAULT_WINDOW_DAYS);
+  // Dia de calendário de Brasília (não UTC): às 21h o UTC já virou o dia seguinte.
+  const today = operationDayIso();
 
   return {
-    start: from.toISOString().slice(0, 10),
-    end: today.toISOString().slice(0, 10),
+    start: addDaysToIsoDay(today, -HISTORY_DEFAULT_WINDOW_DAYS),
+    end: today,
   };
 }
 
 function buildDistributorQueueSummary(statusCounts: Partial<Record<OrderStatus, number>>, overdueActive: number) {
   const incoming = statusCounts[OrderStatus.SENT_TO_DISTRIBUTOR] ?? 0;
-  const preparation =
-    (statusCounts[OrderStatus.ACCEPTED_BY_DISTRIBUTOR] ?? 0) +
-    (statusCounts[OrderStatus.READY_FOR_DISPATCH] ?? 0);
+  const preparation = DISTRIBUTOR_QUEUE_STAGE_STATUSES.preparation.reduce(
+    (sum, status) => sum + (statusCounts[status] ?? 0),
+    0
+  );
   const route = statusCounts[OrderStatus.OUT_FOR_DELIVERY] ?? 0;
 
   return {

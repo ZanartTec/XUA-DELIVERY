@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CloseIcon, MenuIcon } from "./icons";
+import { CONTACT } from "../_lib/site-config";
+import { CloseIcon, MenuIcon, SmartphoneIcon } from "./icons";
 
 const NAV = [
-  { href: "#agua", id: "agua", label: "A água" },
-  { href: "#consciente", id: "consciente", label: "Hidratação" },
+  { href: "#agua", id: "agua", label: "Saúde" },
+  { href: "#consciente", id: "consciente", label: "Retornável" },
   { href: "#qualidade", id: "qualidade", label: "Qualidade" },
   { href: "#historia", id: "historia", label: "História" },
-  { href: "#socioambiental", id: "socioambiental", label: "Socioambiental" },
   { href: "#distribuidor", id: "distribuidor", label: "Seja distribuidor" },
 ];
 
@@ -82,8 +82,9 @@ export function SiteHeader() {
               {n.label}
             </a>
           ))}
-          <Link className="xs-btn xs-btn-primary xs-nav-cta" href="/register" prefetch={false} onClick={() => setOpen(false)}>
-            Peça sua água
+          <Link className="xs-btn xs-btn-primary xs-nav-cta" href={CONTACT.appUrl} prefetch={false} onClick={() => setOpen(false)}>
+            <SmartphoneIcon />
+            Baixe o app
           </Link>
         </nav>
 

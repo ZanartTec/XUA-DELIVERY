@@ -8,15 +8,25 @@ export const CONTACT = {
   /** WhatsApp do comercial (distribuidores e revendedores), só dígitos com DDI. */
   whatsappDistribuidor: "5532984164334",
   whatsappDistribuidorLabel: "(32) 98416-4334",
-  /** Telefone fixo da fonte (consumidor final). */
+  /**
+   * Telefone fixo da fonte: só para o SAC (suporte, dúvidas e reclamações).
+   * Não usar em chamadas de venda — pedidos vão pelo aplicativo.
+   */
   phoneFonte: "+553231421031",
   phoneFonteLabel: "(32) 3142-1031",
   instagramHandle: "@aguamineralxua",
   instagramUrl: "https://www.instagram.com/aguamineralxua/",
+  /**
+   * Destino de todos os botões "Baixe o app". Hoje é o cadastro do app web (PWA);
+   * quando houver link de loja, troque só aqui.
+   */
+  appUrl: "/register",
   /** Rotas do app de pedidos (este mesmo projeto). */
   appRegister: "/register",
   appLogin: "/login",
 } as const;
+
+export const FONTE_NAME = "Fonte Estância São Luiz II";
 
 export function whatsappUrl(message?: string): string {
   const base = `https://wa.me/${CONTACT.whatsappDistribuidor}`;
@@ -40,14 +50,14 @@ export interface PublicLink {
 /** Botões da página /links, na ordem em que aparecem. */
 export const PUBLIC_LINKS: PublicLink[] = [
   {
-    label: "Peça sua água pelo app",
-    sub: "Receba o galão Xuá em casa",
-    href: CONTACT.appRegister,
+    label: "Baixe o app Água Mineral Xuá",
+    sub: "Receba em sua casa ou empresa",
+    href: CONTACT.appUrl,
     icon: "app",
     featured: true,
   },
   {
-    label: "Conheça a Xuá",
+    label: "Conheça a Água Mineral Xuá",
     sub: "Nosso site",
     href: "/institucional",
     icon: "site",
@@ -60,17 +70,17 @@ export const PUBLIC_LINKS: PublicLink[] = [
     external: true,
   },
   {
-    label: "Ligue para a fonte",
-    sub: `${CONTACT.phoneFonteLabel} · indicamos o distribuidor do seu bairro`,
-    href: `tel:${CONTACT.phoneFonte}`,
-    icon: "phone",
-  },
-  {
     label: "Instagram",
     sub: CONTACT.instagramHandle,
     href: CONTACT.instagramUrl,
     icon: "instagram",
     external: true,
+  },
+  {
+    label: "SAC · Atendimento ao consumidor",
+    sub: `${CONTACT.phoneFonteLabel} · suporte, dúvidas ou reclamações`,
+    href: `tel:${CONTACT.phoneFonte}`,
+    icon: "phone",
   },
 ];
 

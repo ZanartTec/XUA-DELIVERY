@@ -168,7 +168,30 @@ describe("orderQueryService.listDistributorQueue — aba Histórico", () => {
           OrderStatus.SENT_TO_DISTRIBUTOR,
           OrderStatus.ACCEPTED_BY_DISTRIBUTOR,
           OrderStatus.READY_FOR_DISPATCH,
+          OrderStatus.REDELIVERY_SCHEDULED,
           OrderStatus.OUT_FOR_DELIVERY,
+        ],
+      })
+    );
+  });
+
+  it("a etapa Preparo inclui a reentrega agendada (sem isso o pedido sumia da fila)", async () => {
+    await orderQueryService.listDistributorQueue(userId, "distributor_admin", {
+      scope: "distributor",
+      stage: "preparation",
+      origin: "all",
+      sort: "created_desc",
+      page: 1,
+      limit: 20,
+    });
+
+    expect(mocks.orderRepository.findByDistributorPaged).toHaveBeenCalledWith(
+      distributorId,
+      expect.objectContaining({
+        statuses: [
+          OrderStatus.ACCEPTED_BY_DISTRIBUTOR,
+          OrderStatus.READY_FOR_DISPATCH,
+          OrderStatus.REDELIVERY_SCHEDULED,
         ],
       })
     );
@@ -355,7 +378,11 @@ describe("orderQueryService.listDistributorBoard", () => {
         perColumn: 12,
         columns: {
           incoming: [OrderStatus.SENT_TO_DISTRIBUTOR],
-          preparation: [OrderStatus.ACCEPTED_BY_DISTRIBUTOR, OrderStatus.READY_FOR_DISPATCH],
+          preparation: [
+            OrderStatus.ACCEPTED_BY_DISTRIBUTOR,
+            OrderStatus.READY_FOR_DISPATCH,
+            OrderStatus.REDELIVERY_SCHEDULED,
+          ],
           route: [OrderStatus.OUT_FOR_DELIVERY],
         },
       })
@@ -404,6 +431,21 @@ describe("orderQueryService.getDistributorQueueSummary", () => {
     mocks.distributorRepository.resolveDistributorId.mockResolvedValue(distributorId);
   });
 
+  it("conta a reentrega agendada em Preparo e no total de ativos", async () => {
+    mocks.orderRepository.countDistributorQueue.mockResolvedValue({
+      statusCounts: {
+        [OrderStatus.ACCEPTED_BY_DISTRIBUTOR]: 2,
+        [OrderStatus.READY_FOR_DISPATCH]: 1,
+        [OrderStatus.REDELIVERY_SCHEDULED]: 4,
+      },
+      overdueActive: 0,
+    });
+
+    const summary = await orderQueryService.getDistributorQueueSummary(userId, "distributor_admin");
+
+    expect(summary).toEqual({ active: 7, incoming: 0, preparation: 7, route: 0, overdue: 0 });
+  });
+
   it("devolve só os contadores, sem listar pedidos", async () => {
     mocks.orderRepository.countDistributorQueue.mockResolvedValue({
       statusCounts: {
@@ -422,5 +464,36 @@ describe("orderQueryService.getDistributorQueueSummary", () => {
 
   it("nega acesso a quem não é admin de distribuidora", async () => {
     await expect(orderQueryService.getDistributorQueueSummary(userId, "driver")).rejects.toThrow("Acesso negado");
+  });
+});
+
+describe("orderQueryService.listDistributorQueue — janela do histórico no fuso de Brasília", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.distributorRepository.resolveDistributorId.mockResolvedValue(distributorId);
+    mocks.orderRepository.findByDistributorPaged.mockResolvedValue(emptyPagedResult());
+    vi.useFakeTimers();
+    // 12/06/2026 21:30 em Brasília = 13/06/2026 00:30 UTC
+    vi.setSystemTime(new Date("2026-06-13T00:30:00.000Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("a janela de 30 dias termina em hoje de Brasília, não no dia seguinte em UTC", async () => {
+    await orderQueryService.listDistributorQueue(userId, "distributor_admin", {
+      scope: "distributor",
+      stage: "history",
+      origin: "all",
+      sort: "created_desc",
+      page: 1,
+      limit: 20,
+    });
+
+    expect(mocks.orderRepository.findByDistributorPaged).toHaveBeenCalledWith(
+      distributorId,
+      expect.objectContaining({ start: "2026-05-13", end: "2026-06-12" })
+    );
   });
 });
