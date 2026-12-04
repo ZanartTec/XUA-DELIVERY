@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes do Xuá Delivery. Gerado automaticamente pelo semantic-release a partir dos Conventional Commits.
 
+## [1.6.0](https://github.com/ZanartTec/XUA-DELIVERY/compare/v1.5.0...v1.6.0) (2026-12-04)
+
+### Funcionalidades
+
+* **site:** reformula copy e estrutura com foco no app e na hidratação consciente ([d1a2f2f](https://github.com/ZanartTec/XUA-DELIVERY/commit/d1a2f2f13b01e04334dbbcd03b7ef693a78da366))
+
+### Correções
+
+* **api:** atrasados e janela do histórico usam o dia de Brasília ([6da5da9](https://github.com/ZanartTec/XUA-DELIVERY/commit/6da5da941a42620541f37691860b4da88a0ebacb))
+* **api:** rota "today" usa o dia de Brasília ([f6d1708](https://github.com/ZanartTec/XUA-DELIVERY/commit/f6d1708d0dc9fde10bb69b487e085032f2f4f371))
+* **orders:** reentrega agendada volta a aparecer na fila do distribuidor ([e91eb1b](https://github.com/ZanartTec/XUA-DELIVERY/commit/e91eb1b9bf2a8edaefcdbfa0c66b4b8dc132f097))
+
+### Performance
+
+* **api:** fila "entrega mais próxima" não varre mais o histórico ([f2df9b0](https://github.com/ZanartTec/XUA-DELIVERY/commit/f2df9b005da0d90da49d345b7cce11ba13205b40))
+
 ## [1.5.0](https://github.com/ZanartTec/XUA-DELIVERY/compare/v1.4.1...v1.5.0) (2026-11-17)
 
 ### Funcionalidades
